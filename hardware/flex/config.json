@@ -1,0 +1,104 @@
+{
+  "_note": "PLACEHOLDERS marked TBD are not confirmed by Skyler yet. Edge lengths give a ~40 mm circumscribed ornament for every solid.",
+  "solids": {
+    "tetra": {
+      "edgeMm": 32
+    },
+    "cube": {
+      "edgeMm": 23
+    },
+    "octa": {
+      "edgeMm": 28
+    },
+    "dodeca": {
+      "edgeMm": 14
+    },
+    "icosa": {
+      "edgeMm": 21
+    }
+  },
+  "led": {
+    "id": "SK6805_EC15",
+    "_tbd": "package to confirm; V1 Nano MVP used SK6805-EC15 (LCSC C2890035)"
+  },
+  "cap": {
+    "value": "100nF",
+    "package": "0402",
+    "lengthMm": 1.0,
+    "widthMm": 0.5,
+    "offsetMm": 2.0
+  },
+  "designRules": {
+    "traceWidthMm": 0.2,
+    "clearanceMm": 0.15,
+    "edgeMarginMm": 0.4,
+    "minBendRadiusMm": 1.5,
+    "flexThicknessMm": 0.12
+  },
+  "panel": {
+    "cornerRadiusMm": 0.5,
+    "insetMinMm": 1.0,
+    "insetMaxMm": 5.0
+  },
+  "bridge": {
+    "filletMm": 0.8,
+    "overlapMm": 1.2
+  },
+  "stiffener": {
+    "panelInsetMm": 0.3,
+    "panelMaterial": "FR4",
+    "panelThicknessMm": 0.2
+  },
+  "mount": {
+    "holeDiaMm": 1.1,
+    "cornerInsetMm": 2.4,
+    "_note": "1.1 mm holes for 1.0 mm heat-stake pins on the inner frame"
+  },
+  "tail": {
+    "strandWidthMm": 2.0,
+    "webMm": 0.6,
+    "wrapRadiusMm": 1.5,
+    "wrapExtraMm": 2.0,
+    "stemRunMm": 60,
+    "_stemRunTbd": "stem length TBD",
+    "slackMm": 6,
+    "endGapMm": 1.5,
+    "reliefHoleDiaMm": 0.8,
+    "foldInnerRadiusMm": 0.6
+  },
+  "anchor": {
+    "widthMm": 7.0,
+    "lengthMm": 5.0,
+    "holeEdgeMm": 1.3,
+    "keyHoleDiaMm": [
+      1.0,
+      1.4
+    ],
+    "stiffenerMaterial": "FR4",
+    "stiffenerThicknessMm": 0.4
+  },
+  "zif": {
+    "_tbd": "J1 part TBD: placeholder is a 6-pin 0.5 mm bottom-contact FPC ZIF",
+    "pins": 6,
+    "pitchMm": 0.5,
+    "contactWidthMm": 0.3,
+    "contactLengthMm": 3.0,
+    "fingerLengthMm": 4.0,
+    "taperMm": 2.0,
+    "totalThicknessMm": 0.3,
+    "stiffenerMaterial": "PI",
+    "pinout": [
+      "VDD",
+      "VDD",
+      "DIN",
+      "GND",
+      "GND",
+      "NC"
+    ]
+  },
+  "calyx": {
+    "heightMm": 10,
+    "slotOffsetMm": 0,
+    "_note": "hollow cone from the bottom panel down to the stem; the tail runs down one wall in a groove"
+  }
+}
