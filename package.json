@@ -21,6 +21,7 @@
     "@hyphi/polyhedra": "*",
     "@hyphi/slicer": "*",
     "@hyphi/solver-core": "*",
+    "@hyphi/tessera": "*",
     "@mdi/font": "^7.4.47",
     "@vitejs/plugin-vue": "^5.2.4",
     "earcut": "^3.2.4",

@@ -50,6 +50,14 @@ const TOOLS = [
     icon: '◇',
   },
   {
+    href: '/tessera',
+    internal: true,
+    name: 'Tessera',
+    tagline: 'Lattice, Facets and the shared connector',
+    desc: 'Build Tessera light structures. Fit a 3D shape with flat and domed Facets, grow geometry from rule sets, or snap panels together by hand. The solver works out the Lattice, connector placement and the power and data chains.',
+    icon: '◈',
+  },
+  {
     href: '/harness',
     internal: true,
     name: 'Harness Calculator',

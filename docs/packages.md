@@ -39,3 +39,7 @@ Packages are `private` and `0.x`: the API can still change. Breaking changes wil
 ## @hyphi/slicer
 
 Planar FDM slicing automation: profiles, a preview slicer on the manifold kernel, a G-code writer/parser/analyser, geometry-based nozzle analysis and an STL reader. See [slicing.md](slicing.md).
+
+## @hyphi/tessera
+
+Tessera builder core (Lattice, Facets, shared connector): fit, generate and manual modes over one separable solver. See [tessera.md](tessera.md).
