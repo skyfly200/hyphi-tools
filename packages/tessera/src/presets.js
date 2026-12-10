@@ -27,7 +27,7 @@ export function voxCube(sizeMm = 80) {
 }
 
 /** The Orb: a geodesic Lattice with domed Facets. Straight edges and flange match the flat Facets; only the face bulges. */
-export function orb({ radiusMm = 100, freq = 2, standard } = {}) {
+export function orb({ radiusMm = 100, freq = 1, standard } = {}) {
   const mesh = icosphere(freq, radiusMm);
   const domeHeight = pts => { const r = Math.max(...pts.map(p => dist(p, centroid(pts)))), R = radiusMm; return R - Math.sqrt(Math.max(0, R * R - r * r)); };
   return fitMesh(mesh, { flatDeg: 0.1, domeHeight, standard, segment: false });

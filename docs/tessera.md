@@ -1,6 +1,6 @@
 # Tessera builder
 
-Tessera is Hyphi's snap-in light system. The **Lattice** is the frame, **Facets** are the panels (flat, domed, or segments of a larger face), all on **one shared connector**, with one controller in the middle. VOX is the cube build. The Orb is a geodesic Lattice with domed Facets whose straight edges and flange match the flat Facets.
+Tessera is Hyphi's snap-in light system. The **Lattice** is the frame, **Facets** are the panels (flat, domed, or segments of a larger face), all on **one shared connector**, with one controller in the middle. VOX is the cube build. The Orb is a frequency-1 geodesic Lattice (20 Facets; raise `freq` for more) with domed Facets whose straight edges and flange match the flat Facets.
 
 The builder lives at `/tessera` and is its own tool. The solver is a separate package, `@hyphi/tessera`, with no DOM or three.js, so it can be lifted into Bramble as the design solver core.
 

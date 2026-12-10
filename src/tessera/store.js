@@ -28,7 +28,7 @@ export function loadPreset(name) {
     state.source = name;
     const std = { edgeMaxMm: state.fit.maxEdgeMm };
     if (name === 'VOX cube') { const r = voxCube(state.fit.sizeMm); return publish(r.assembly, ['VOX: one flat Facet per cube face']); }
-    if (name === 'Orb') { const r = orb({ radiusMm: state.fit.sizeMm / 2, freq: 2, standard: std }); return publish(r.assembly, ['Orb: geodesic Lattice, domed Facets with the same straight edges and flange as flat ones']); }
+    if (name === 'Orb') { const r = orb({ radiusMm: state.fit.sizeMm / 2, freq: 1, standard: std }); return publish(r.assembly, ['Orb: geodesic Lattice, domed Facets with the same straight edges and flange as flat ones']); }
     const id = { 'Ornament: dodecahedron': 'dodeca', 'Ornament: icosahedron': 'icosa', 'Ornament: octahedron': 'octa' }[name];
     const r = ornament(POLYHEDRA[id].build(), { sizeMm: state.fit.sizeMm * 0.6 });
     publish(r.assembly, ['Ornament: every panel is one single-LED face']);

@@ -23,12 +23,13 @@ test('solver: data chain reaches every panel from a central controller and chain
   assert.equal(r.data.links.length, 5); // a spanning tree over 6 panels
 });
 
-test('Orb: freq-2 geodesic gives 80 domed triangular Facets with matching straight edges', () => {
-  const { assembly, stats } = orb({ radiusMm: 100, freq: 2 });
-  assert.equal(stats.domed, 80);
+test('Orb: freq-1 geodesic gives 20 domed triangular Facets with matching straight edges', () => {
+  const { assembly, stats } = orb({ radiusMm: 100 });
+  assert.equal(stats.domed, 20);
   const r = solve(assembly);
   assert.equal(r.summary.closed, true);
-  assert.equal(r.summary.kinds.domed, 80);
+  assert.equal(r.summary.kinds.domed, 20);
+  assert.equal(r.summary.struts, 30); assert.equal(r.summary.nodes, 12);
   assert.ok(assembly.panels.every(p => p.domeHeightMm > 0));
   // edge lengths agree across shared edges
   assert.equal(r.issues.filter(i => i.code === 'edge-mismatch').length, 0);
