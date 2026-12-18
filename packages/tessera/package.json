@@ -1,0 +1,13 @@
+{
+  "name": "@hyphi/tessera",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Tessera builder core: Lattice, Facets and the shared connector. Fit (mesh in, panels out), generative (rule sets) and manual (snap panels) modes on one separable solver that derives the Lattice, connector placement and the power/data chains.",
+  "main": "src/index.js",
+  "module": "src/index.js",
+  "exports": { ".": "./src/index.js", "./solver": "./src/solver.js" },
+  "files": ["src", "README.md"],
+  "sideEffects": false,
+  "license": "UNLICENSED",
+  "private": true
+}
