@@ -10,6 +10,7 @@
   "dependencies": {
     "@mdi/font": "^7.4.47",
     "@vitejs/plugin-vue": "^5.2.4",
+    "fflate": "^0.8.4",
     "polygon-clipping": "^0.15.7",
     "qrcode-generator": "^1.4.4",
     "react": "^18.3.1",
