@@ -15,6 +15,7 @@ inside it. Everything runs client-side; there is no backend.
 | `/foldstudio` | **FoldStudio** | Crease pattern editor on a dynamic grid with mirror, repeat and angle-defined creases; checks flat-foldability | FOLD |
 | `/foldstudio/docs` | FoldStudio docs | User guide for FoldStudio | |
 | `/polyforge` | **PolyForge** | Parametric polyhedral LED fixtures: pick a solid, set design rules, place LEDs and connectors, unfold to a flat PCB | DXF and KiCad board for fab, GLB/STL of the folded model, patch JSON |
+| `/colorstack` | **ColorStack** | Multicolor prints for backlit parts: HueForge-style layer stacks, filament mixing and dithering for the A1 Mini with AMS lite, per-spool light calibration, purge estimate | 3MF (one part per AMS slot), STL per filament, staircase calibration STL |
 | `/harness` | **Harness Calculator** | Plans LED stem wiring harnesses (core bends, power taps, data links, tip forks, wire twist) and builds a precut wire list | CSV cut list, GLB of the 3D view |
 
 The home page (`/`) links to each tool, plus the link shortener at
@@ -54,6 +55,8 @@ src/
   foldstudio/              FoldStudio Vue app: components/, lib/ (geometry, FOLD I/O, faces, persistence)
   polyforge/               PolyForge Vue app: components/, lib/ (polyhedra, unfold, LEDs, DXF, KiCad, zip)
   harness/                 Harness Calculator Vue app (Vuetify) and 3D view
+  ColorStack.jsx           React wrapper for the ColorStack Vue app
+  colorstack/              ColorStack Vue app: App.vue, lib/ (TypeScript: light model, recipes, dithering, voxel meshes, 3MF)
   lib/                     shared helpers: FOLD handoff, FoldForm persistence, crease palette
 QRForge/                   earlier standalone drafts of the QR generator (not part of the build)
 hardware/                  KiCad/Blender hardware pipeline (Python, not part of the web build)

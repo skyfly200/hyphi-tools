@@ -50,6 +50,14 @@ const TOOLS = [
     icon: '⌥',
   },
   {
+    href: '/colorstack',
+    internal: true,
+    name: 'ColorStack',
+    tagline: 'Multicolor filament mixing and dithering',
+    desc: 'Turn an image into a multicolor print for backlit parts: layer stacks, filament mixing and dithering for the A1 Mini with AMS lite, with a purge estimate and 3MF export.',
+    icon: '◐',
+  },
+  {
     href: 'https://l.hyphi.art',
     internal: false,
     name: 'Link Shortener',
