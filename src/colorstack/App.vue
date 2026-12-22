@@ -9,8 +9,14 @@ import {
 
 type Mode = 'mix-dither' | 'dither' | 'mix' | 'stack';
 
+// The TD box shows the single number tdFromColor() was given, so editing the
+// color or the number rebuilds the per-channel guess consistently.
+const scalarFor = (f: Filament) => {
+  const maxLin = Math.max(...hexToLinear(f.color));
+  return +(Math.max(...f.td) / (0.1 + 0.9 * maxLin)).toFixed(2);
+};
 const filaments = reactive<(Filament & { scalarTd: number })[]>(
-  demoPlaSet().map((f) => ({ ...f, scalarTd: Math.max(...f.td) / 0.9 > 0 ? +(Math.max(...f.td)).toFixed(2) : 1 })),
+  demoPlaSet().map((f) => ({ ...f, scalarTd: scalarFor(f) })),
 );
 const s = reactive({
   mode: 'mix-dither' as Mode,
