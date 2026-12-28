@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, reactive, computed, watch, onMounted } from 'vue';
+import { ref, reactive, computed, watch, onMounted, nextTick } from 'vue';
 import {
   demoPlaSet, tdFromColor, hexToLinear, rgbaToCells, mixDither, layerStack, predictBacklit, blur,
   estimatePurge, filamentMesh, to3mf, toStl, staircasePlan, fitTd, cellsToRgba,
@@ -61,16 +61,36 @@ function draw(canvas: HTMLCanvasElement | undefined, img: Image) {
   canvas.getContext('2d')!.putImageData(new ImageData(r.data as unknown as Uint8ClampedArray<ArrayBuffer>, r.width, r.height), 0, 0);
 }
 
+// Decode an image file. SVG (like the logo files) can't go through
+// createImageBitmap in every browser, so it is drawn through an <img> at a
+// size large enough for the cell grid.
+async function decodeImage(file: File): Promise<CanvasImageSource & { width: number; height: number }> {
+  const isSvg = file.type === 'image/svg+xml' || file.name.toLowerCase().endsWith('.svg');
+  if (!isSvg) return createImageBitmap(file);
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const aspect = (img.naturalHeight || 1) / (img.naturalWidth || 1);
+    const w = 1200, h = Math.round(1200 * aspect);
+    const c = new OffscreenCanvas(w, h);
+    c.getContext('2d')!.drawImage(img, 0, 0, w, h);
+    return c.transferToImageBitmap();
+  } finally { URL.revokeObjectURL(url); }
+}
+
 async function loadFile(e: Event) {
   const file = (e.target as HTMLInputElement).files?.[0];
   if (!file) return;
-  const bmp = await createImageBitmap(file);
+  const bmp = await decodeImage(file);
   const side = Math.min(bmp.width, bmp.height);
   const c = new OffscreenCanvas(side, side);
   const g = c.getContext('2d')!;
   g.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, side, side);
   const id = g.getImageData(0, 0, side, side);
   source.value = { data: id.data, width: side, height: side };
+  await nextTick(); // let the LED preview canvases mount first
   run();
 }
 
@@ -188,7 +208,7 @@ const pickPrompt = computed(() => ['Click the middle of the thinnest step', 'Cli
 async function loadPhoto(e: Event) {
   const file = (e.target as HTMLInputElement).files?.[0];
   if (!file) return;
-  const bmp = await createImageBitmap(file);
+  const bmp = await decodeImage(file);
   const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
   const w = Math.round(bmp.width * scale), h = Math.round(bmp.height * scale);
   const c = new OffscreenCanvas(w, h);
@@ -356,13 +376,13 @@ const materials: Material[] = ['PLA', 'PLA-HT', 'PETG'];
           <figure><canvas ref="cRoom"></canvas><figcaption>Room light, design face</figcaption></figure>
         </div>
         <p v-if="!source" class="muted">Load an image to start.</p>
-        <template v-if="source && s.view === 'backlit'">
+        <div v-show="source && s.view === 'backlit'">
           <h2 style="margin-top:12px">Under Hyphi LED colors</h2>
           <div class="previews small">
             <figure v-for="(l, i) in LED_PRESETS" :key="l.name"><canvas :ref="setLed(i)"></canvas><figcaption>{{ l.name }}</figcaption></figure>
           </div>
           <p class="muted">LED colors are approximate; check one print under your own lights.</p>
-        </template>
+        </div>
         <p v-if="busy" class="muted">Working…</p>
       </section>
       <section v-if="purge">
