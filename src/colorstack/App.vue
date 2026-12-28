@@ -100,7 +100,23 @@ function run() {
   if (!source.value) return;
   busy.value = true;
   const src = source.value;
-  const img = rgbaToCells(src.data, src.width, src.height, cells.value, cells.value, hexToLinear(s.background));
+  const bg = hexToLinear(s.background);
+  let img: Image;
+  if (s.shape === 'keychain') {
+    // Fit the image inside the disk (80% of the size, below the tab) with a small rim.
+    const n = cells.value;
+    const d = s.sheetMm * 0.8, rim = Math.max(1, d * 0.05);
+    const art = Math.max(1, Math.round((d - 2 * rim) / s.cellMm));
+    const logo = rgbaToCells(src.data, src.width, src.height, art, art, bg);
+    img = { width: n, height: n, data: new Float32Array(n * n * 3) };
+    for (let i = 0; i < n * n; i++) img.data.set(bg, i * 3);
+    const cx = Math.round((s.sheetMm / 2) / s.cellMm - art / 2), cy = Math.round((s.sheetMm * 0.2 + d / 2) / s.cellMm - art / 2);
+    for (let y = 0; y < art; y++) for (let x = 0; x < art; x++) {
+      const X = x + cx, Y = y + cy;
+      if (X < 0 || Y < 0 || X >= n || Y >= n) continue;
+      img.data.set(logo.data.subarray((y * art + x) * 3, (y * art + x) * 3 + 3), (Y * n + X) * 3);
+    }
+  } else img = rgbaToCells(src.data, src.width, src.height, cells.value, cells.value, bg);
   target.value = img;
   // A design on the bed face reads mirrored from that side, so plan the mirror image.
   const planImg = s.face === 'bed' ? mirrorX(img) : img;
@@ -357,7 +373,7 @@ const materials: Material[] = ['PLA', 'PLA-HT', 'PETG'];
         <label>Photo <input type="file" accept="image/*" @change="loadPhoto" /></label>
         <template v-if="photo">
           <p class="muted">{{ pickPrompt }} <button v-if="picks.length" @click="resetPicks">Start over</button></p>
-          <canvas ref="cPhoto" class="photo" @click="pickPhoto"></canvas>
+          <canvas ref="cPhoto" class="photo" role="img" aria-label="Staircase photo: click to pick points" @click="pickPhoto"></canvas>
         </template>
         <label>Bare light <input type="text" v-model="cal.reference" /></label>
         <textarea v-model="cal.samples" rows="4" style="width:100%" placeholder="#e8d0ea #d9b4dc ..."></textarea>
