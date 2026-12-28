@@ -1,5 +1,5 @@
 import type { RGB } from './color.ts';
-import { linearToOklab } from './color.ts';
+import { linearToOklab, hexToLinear } from './color.ts';
 import type { Filament } from './filament.ts';
 import { transmittance } from './filament.ts';
 import { frontlitColor, backlitFromAmounts, type Segment } from './model.ts';
@@ -21,6 +21,18 @@ export interface MixDitherOptions {
   base?: { filament: number; layers: number; position?: 'bottom' | 'top' };
   /** First layer height (mm), to match the slicer's first layer. */
   firstLayerMm?: number;
+  /**
+   * How the part is seen when picking recipes. 'backlit' (default) uses light
+   * through the part; 'room' uses room light on one face (set `face`), for
+   * parts like keychains that are not lit from behind.
+   */
+  view?: 'backlit' | 'room' | 'bed-face';
+  /** For view 'room': which face is seen. 'bed-face' is the same as room + 'bed'. */
+  face?: 'bed' | 'top';
+  /** Room light behind the part for 'bed-face' (linear). Default 0.8 grey. */
+  room?: RGB;
+  /** See ditherToPalette. Default 1. */
+  chromaWeight?: number;
 }
 
 export interface MixDitherResult { plan: LayerPlan; recipes: Recipe[]; choice: Int32Array }
@@ -54,9 +66,23 @@ export function mixDither(img: Image, filaments: Filament[], o: MixDitherOptions
       r.color = backlitFromAmounts(amounts, filaments, lightIn);
     }
   }
+  if (o.view === 'room' || o.view === 'bed-face') {
+    // Room light on one face. Build the column from the bed up, base included,
+    // then flip it when the top face is the one seen.
+    const room = o.room ?? ([0.8, 0.8, 0.8] as RGB);
+    const seenFrom = o.view === 'bed-face' ? 'bed' : (o.face ?? 'bed');
+    for (const r of recipes) {
+      const col: Segment[] = [];
+      if (o.base && !baseTop) col.push({ filament: o.base.filament, thickness: baseMm });
+      let z = 0;
+      for (const f of order) for (let n = 0; n < r.counts[f]; n++) col.push({ filament: f, thickness: colorHeights[z++] });
+      if (o.base && baseTop) col.push({ filament: o.base.filament, thickness: baseMm });
+      r.color = frontlitColor(seenFrom === 'bed' ? col : col.reverse(), filaments, room);
+    }
+  }
   const palette = recipes.map((r) => r.color);
   const target = o.fitGamut === false ? img : fitToGamut(img, palette);
-  const choice = ditherToPalette(target, palette, o.dither);
+  const choice = ditherToPalette(target, palette, o.dither, o.chromaWeight ?? 1);
   const plan = emptyPlan(img.width, img.height, o.cellMm, heights, filaments);
   for (let y = 0; y < img.height; y++) {
     for (let x = 0; x < img.width; x++) {
@@ -74,6 +100,8 @@ export interface LayerStackOptions {
   maxMm: number;         // thickest point (darkest)
   layerHeight: number;
   cellMm: number;
+  /** First layer height (mm), to match the slicer. Default: layerHeight. */
+  firstLayerMm?: number;
   /** Filament order from the bed up, with the height (mm) where each one starts. */
   swaps: { filament: number; startMm: number }[];
 }
@@ -83,24 +111,38 @@ export interface LayerStackOptions {
  * filaments change at set heights for the whole print (one swap per change).
  */
 export function layerStack(img: Image, filaments: Filament[], o: LayerStackOptions): LayerPlan {
-  const nLayers = Math.round(o.maxMm / o.layerHeight);
-  const plan = emptyPlan(img.width, img.height, o.cellMm, new Array(nLayers).fill(o.layerHeight), filaments);
+  const first = o.firstLayerMm ?? o.layerHeight;
+  const nLayers = Math.max(1, 1 + Math.round((o.maxMm - first) / o.layerHeight));
+  const heights = new Array(nLayers).fill(o.layerHeight);
+  heights[0] = first;
+  const tops: number[] = [];
+  heights.reduce((z, h) => { tops.push(z + h); return z + h; }, 0);
+  const plan = emptyPlan(img.width, img.height, o.cellMm, heights, filaments);
   const swaps = [...o.swaps].sort((a, b) => a.startMm - b.startMm);
   const filAt = (zMid: number) => {
     let f = swaps[0].filament;
     for (const s of swaps) if (zMid >= s.startMm) f = s.filament;
     return f;
   };
+  const layerFil = heights.map((h, z) => filAt(tops[z] - h / 2));
   for (let y = 0; y < img.height; y++) {
     for (let x = 0; x < img.width; x++) {
       const p = (y * img.width + x) * 3;
       const L = linearToOklab([img.data[p], img.data[p + 1], img.data[p + 2]])[0];
       const t = o.minMm + (1 - Math.min(1, Math.max(0, L))) * (o.maxMm - o.minMm);
-      const n = Math.max(1, Math.round(t / o.layerHeight));
-      for (let z = 0; z < n; z++) plan.mask[idx(plan, x, y, z)] = filAt((z + 0.5) * o.layerHeight);
+      // Number of layers whose top is closest to the wanted thickness, at least one.
+      let n = 1;
+      while (n < nLayers && Math.abs(tops[n] - t) < Math.abs(tops[n - 1] - t)) n++;
+      for (let z = 0; z < n; z++) plan.mask[idx(plan, x, y, z)] = layerFil[z];
     }
   }
   return plan;
+}
+
+/** Filament indices from darkest to lightest (OKLab lightness of the filament color). */
+export function darkToLight(filaments: Filament[]): number[] {
+  const L = filaments.map((f) => linearToOklab(hexToLinear(f.color))[0]);
+  return filaments.map((_, i) => i).sort((a, b) => L[a] - L[b]);
 }
 
 /**

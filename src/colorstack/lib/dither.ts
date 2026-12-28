@@ -11,14 +11,24 @@ export interface Image { width: number; height: number; data: Float32Array } // 
  */
 const clampE = (v: number) => Math.min(1.25, Math.max(-0.1, v));
 
-export function ditherToPalette(img: Image, palette: RGB[], mode: DitherMode): Int32Array {
+/**
+ * chromaWeight > 1 makes hue and saturation count more than lightness when a
+ * recipe is picked: useful when the palette cannot reach the art's colors and
+ * a matching lightness in the wrong hue reads worse than a darker right hue.
+ */
+export function ditherToPalette(img: Image, palette: RGB[], mode: DitherMode, chromaWeight = 1): Int32Array {
   const { width: w, height: h } = img;
   const buf = new Float32Array(img.data);
   const pal = palette.map(linearToOklab);
   const out = new Int32Array(w * h);
   const nearest = (c: RGB) => {
     let best = 0, bd = Infinity;
-    for (let k = 0; k < pal.length; k++) { const d = dist2(c, pal[k]); if (d < bd) { bd = d; best = k; } }
+    for (let k = 0; k < pal.length; k++) {
+      const q = pal[k];
+      const d = chromaWeight === 1 ? dist2(c, q)
+        : (c[0] - q[0]) ** 2 + chromaWeight * chromaWeight * ((c[1] - q[1]) ** 2 + (c[2] - q[2]) ** 2);
+      if (d < bd) { bd = d; best = k; }
+    }
     return best;
   };
   for (let y = 0; y < h; y++) {

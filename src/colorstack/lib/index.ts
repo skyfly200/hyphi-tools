@@ -11,3 +11,7 @@ export * from './export.ts';
 export * from './calibrate.ts';
 export * from './image.ts';
 export * from './shapes.ts';
+export * from './swaps.ts';
+export * from './led.ts';
+export * from './vase.ts';
+export * from './cleanup.ts';
