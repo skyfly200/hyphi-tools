@@ -15,6 +15,7 @@ inside it. Everything runs client-side; there is no backend.
 | `/foldstudio` | **FoldStudio** | Crease pattern editor on a dynamic grid with mirror, repeat and angle-defined creases; checks flat-foldability | FOLD |
 | `/foldstudio/docs` | FoldStudio docs | User guide for FoldStudio | |
 | `/polyforge` | **PolyForge** | Parametric polyhedral LED fixtures: pick a solid, set design rules, place LEDs and connectors, unfold to a flat PCB | DXF and KiCad board for fab, GLB/STL of the folded model, patch JSON |
+| `/colorstack` | **ColorStack** | Multicolor prints for backlit parts: HueForge-style layer stacks, filament mixing and dithering for the A1 Mini with AMS lite, per-spool light calibration, purge estimate | 3MF (one part per AMS slot), STL per filament, staircase calibration STL |
 | `/harness` | **Harness Calculator** | Plans LED stem wiring harnesses (core bends, power taps, data links, tip forks, wire twist) and builds a precut wire list | CSV cut list, GLB of the 3D view |
 
 The home page (`/`) links to each tool, plus the link shortener at
@@ -43,7 +44,9 @@ path to `index.html` so client-side routes work (see `netlify.toml`).
 ```
 src/
   main.jsx, App.jsx        React entry and routes
-  Home.jsx                 landing page / tool index
+  tools.js                 the one list of tools: routes and home page both come from it
+  Home.jsx                 home page, made from tools.js
+  homeArt.jsx              the small drawing for each tool on the home page
   QRForge.jsx              React tools (single-file components)
   FoldPress.jsx
   FoldForm.jsx
@@ -54,13 +57,18 @@ src/
   foldstudio/              FoldStudio Vue app: components/, lib/ (geometry, FOLD I/O, faces, persistence)
   polyforge/               PolyForge Vue app: components/, lib/ (polyhedra, unfold, LEDs, DXF, KiCad, zip)
   harness/                 Harness Calculator Vue app (Vuetify) and 3D view
+  ColorStack.jsx           React wrapper for the ColorStack Vue app
+  colorstack/              ColorStack Vue app: App.vue, lib/ (TypeScript: light model, recipes, dithering, voxel meshes, 3MF)
   lib/                     shared helpers: FOLD handoff, FoldForm persistence, crease palette
 QRForge/                   earlier standalone drafts of the QR generator (not part of the build)
 hardware/                  KiCad/Blender hardware pipeline (Python, not part of the web build)
 ```
 
-To add a tool, create its component in `src/`, add a `<Route>` in
-`src/App.jsx`, and add a card to the `TOOLS` list in `src/Home.jsx`. For a
+To add a tool, create its component in `src/` and add one entry to `src/tools.js`
+(and its file name to the glob there). That makes the route, the page title and
+the home page card. A drawing in `src/homeArt.jsx` is optional. A tool shows only
+when its component file is in the build, so an entry can wait there before its
+branch is merged. For a
 Vue tool, follow the pattern in `src/PolyForge.jsx`: a React component that
 owns a host `div` and dynamically imports a `mount.js` that mounts the Vue app
 into it, so Vue only loads on that route.

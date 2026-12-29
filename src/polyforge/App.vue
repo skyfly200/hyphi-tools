@@ -42,6 +42,7 @@ const Folded3D = defineAsyncComponent(() => import('./components/Folded3D.vue'))
   touch-action: manipulation;
 }
 .polyforge-root .app.theme-light {
+  color-scheme: light;
   --bg:#f5f6fb; --s:#ffffff; --bd:#d5d9e6; --t:#1a1a24; --sub:#5a6078;
   --ac:#ff6b35; --ac2:#6347e0; --acd:rgba(99,71,224,.10);
   --canvas-bg:#e4e7ef; --paper:#ffffff; --paper-stroke:#b0b6c5;
@@ -54,16 +55,16 @@ const Folded3D = defineAsyncComponent(() => import('./components/Folded3D.vue'))
 .polyforge-root .backdrop { display:none; }
 
 @media (max-width: 900px) {
-  .polyforge-root .body > aside,
+  .polyforge-root .body > .sidebar,
   .polyforge-root .body > .inspector {
     position:absolute; top:0; bottom:0; z-index:20;
     width:min(86vw, 340px);
     transition: transform 0.18s ease;
     box-shadow: 0 0 12px rgba(0,0,0,0.4);
   }
-  .polyforge-root .body > aside { left:0; transform: translateX(-101%); }
+  .polyforge-root .body > .sidebar { left:0; transform: translateX(-101%); }
   .polyforge-root .body > .inspector { right:0; transform: translateX(101%); }
-  .polyforge-root .body.show-sidebar > aside { transform: translateX(0); }
+  .polyforge-root .body.show-sidebar > .sidebar { transform: translateX(0); }
   .polyforge-root .body.show-inspector > .inspector { transform: translateX(0); }
   .polyforge-root .body.show-sidebar .backdrop,
   .polyforge-root .body.show-inspector .backdrop {
