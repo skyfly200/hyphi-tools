@@ -7,6 +7,7 @@ import FoldStudio from './FoldStudio'
 import FoldStudioDocs from './FoldStudioDocs'
 import PolyForge from './PolyForge'
 import HarnessCalculator from './HarnessCalculator'
+import ColorStack from './ColorStack'
 
 export default function App() {
   return (
@@ -19,6 +20,7 @@ export default function App() {
       <Route path="/foldstudio/docs" element={<FoldStudioDocs />} />
       <Route path="/polyforge" element={<PolyForge />} />
       <Route path="/harness" element={<HarnessCalculator />} />
+      <Route path="/colorstack" element={<ColorStack />} />
     </Routes>
   )
 }
