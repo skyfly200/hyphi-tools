@@ -1,24 +1,26 @@
-import { Routes, Route } from 'react-router-dom'
+import { Suspense, lazy, useEffect } from 'react'
+import { Navigate, Route, Routes } from 'react-router-dom'
 import Home from './Home'
-import QRForge from './QRForge'
-import FoldPress from './FoldPress'
-import FoldForm from './FoldForm'
-import FoldStudio from './FoldStudio'
-import FoldStudioDocs from './FoldStudioDocs'
-import PolyForge from './PolyForge'
-import HarnessCalculator from './HarnessCalculator'
+import { tools } from './tools'
+
+const FoldStudioDocs = lazy(() => import('./FoldStudioDocs'))
+
+function Page({ title, children }) {
+  useEffect(() => { document.title = title ? `${title} | Hyphi Tools` : 'Hyphi Tools' }, [title])
+  return children
+}
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Home />} />
-      <Route path="/qr" element={<QRForge />} />
-      <Route path="/fold" element={<FoldPress />} />
-      <Route path="/foldform" element={<FoldForm />} />
-      <Route path="/foldstudio" element={<FoldStudio />} />
-      <Route path="/foldstudio/docs" element={<FoldStudioDocs />} />
-      <Route path="/polyforge" element={<PolyForge />} />
-      <Route path="/harness" element={<HarnessCalculator />} />
-    </Routes>
+    <Suspense fallback={null}>
+      <Routes>
+        <Route path="/" element={<Page><Home /></Page>} />
+        {tools.map(({ path, name, Component }) => (
+          <Route key={path} path={path} element={<Page title={name}><Component /></Page>} />
+        ))}
+        <Route path="/foldstudio/docs" element={<Page title="FoldStudio guide"><FoldStudioDocs /></Page>} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </Suspense>
   )
 }

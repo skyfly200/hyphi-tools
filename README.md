@@ -43,7 +43,9 @@ path to `index.html` so client-side routes work (see `netlify.toml`).
 ```
 src/
   main.jsx, App.jsx        React entry and routes
-  Home.jsx                 landing page / tool index
+  tools.js                 the one list of tools: routes and home page both come from it
+  Home.jsx                 home page, made from tools.js
+  homeArt.jsx              the small drawing for each tool on the home page
   QRForge.jsx              React tools (single-file components)
   FoldPress.jsx
   FoldForm.jsx
@@ -59,8 +61,11 @@ QRForge/                   earlier standalone drafts of the QR generator (not pa
 hardware/                  KiCad/Blender hardware pipeline (Python, not part of the web build)
 ```
 
-To add a tool, create its component in `src/`, add a `<Route>` in
-`src/App.jsx`, and add a card to the `TOOLS` list in `src/Home.jsx`. For a
+To add a tool, create its component in `src/` and add one entry to `src/tools.js`
+(and its file name to the glob there). That makes the route, the page title and
+the home page card. A drawing in `src/homeArt.jsx` is optional. A tool shows only
+when its component file is in the build, so an entry can wait there before its
+branch is merged. For a
 Vue tool, follow the pattern in `src/PolyForge.jsx`: a React component that
 owns a host `div` and dynamically imports a `mount.js` that mounts the Vue app
 into it, so Vue only loads on that route.

@@ -406,8 +406,8 @@ function exportGLB() {
       <v-container class="py-6" style="max-width: 1160px;">
         <!-- header -->
         <div class="mb-5">
-          <div class="eyebrow">GLOWFLORA HOME &mdash; HARNESS PLANNER</div>
-          <h1 class="title">Stem wiring cut-length calculator</h1>
+          <a href="/" class="brand">Hyphi Tools</a>
+          <h1 class="title">Harness Calculator</h1>
         </div>
 
         <v-row>
@@ -664,7 +664,7 @@ function exportGLB() {
 <style>
 .harness-root { position: fixed; inset: 0; overflow: auto; }
 .harness-main { background: #0A0F16; }
-.harness-root .eyebrow { font-family: monospace; font-size: 11px; color: #4FD1E8; letter-spacing: 1.5px; margin-bottom: 6px; }
+.harness-root .brand { display: inline-block; padding: 8px 0; font: 400 1.4rem/1 'Bebas Neue', sans-serif; letter-spacing: 0.04em; background: linear-gradient(135deg, #ff6b35, #7b5cfa); -webkit-background-clip: text; background-clip: text; color: transparent; text-decoration: none; }
 .harness-root .title { font-size: 21px; font-weight: 600; color: #DCE6F2; margin: 0; }
 .harness-root .diagram-card { background: #101826; border: 1px solid #1E2A3B; position: sticky; top: 12px; }
 .harness-root .v-card { background: #101826 !important; border: 1px solid #1E2A3B; border-radius: 8px; }
