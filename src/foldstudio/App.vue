@@ -42,6 +42,7 @@ import { state } from './store.js';
 }
 /* Light theme overrides — vars inherit down, so every component repaints. */
 .foldstudio-root .app.theme-light {
+  color-scheme: light;
   --bg:#f5f6fb; --s:#ffffff; --bd:#d5d9e6; --t:#1a1a24; --sub:#5a6078;
   --ac:#ff6b35; --ac2:#6347e0; --acd:rgba(99,71,224,.10);
   --canvas-bg:#e4e7ef; --paper:#ffffff; --paper-stroke:#b0b6c5;
